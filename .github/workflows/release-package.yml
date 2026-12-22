@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       exclude:
-        description: "Files and folders at the package root to leave out of the ZIP, separated by spaces"
+        description: "Files and folders to leave out of the ZIP, as paths from the package root, separated by spaces"
         type: string
         default: ""
       strip-udon-programs:
@@ -78,12 +78,11 @@ jobs:
 
           with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
               for root, dirs, files in os.walk("."):
-                  dirs.sort()
-                  if root == ".":
-                      dirs[:] = [d for d in dirs if d not in exclude]
-                      files = [f for f in files if f not in exclude]
-                  for file in sorted(files):
-                      path = os.path.relpath(os.path.join(root, file), ".").replace(os.sep, "/")
+                  rel = lambda name: os.path.relpath(os.path.join(root, name), ".").replace(os.sep, "/")
+                  dirs[:] = sorted(d for d in dirs if rel(d) not in exclude)
+                  for path in sorted(rel(f) for f in files):
+                      if path in exclude:
+                          continue
                       with open(path, "rb") as f:
                           data = f.read()
                       if path == "package.json":
