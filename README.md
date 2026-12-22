@@ -13,7 +13,6 @@ VRChat Package Manager listing with the Unity packages of OT&T Labs. All files c
 | OTT Vertex Drive | [Vertex-Drive](https://github.com/OT-T-Labs/Vertex-Drive) | |
 | World Tools | [world-tools](https://github.com/OT-T-Labs/world-tools) | VRC Light Volumes (`red.sim.lightvolumes`) |
 | Editor Core | [editor-core](https://github.com/OT-T-Labs/editor-core) | |
-| OTTLabs MCP | [OTTLabsMCP](https://github.com/OT-T-Labs/OTTLabsMCP) | |
 | OTT Bottle Shader | [OTT-Bottleshader](https://github.com/OT-T-Labs/OTT-Bottleshader) | |
 | Batik Plasma Shader | [Plastma-Batik-Shader-VRC](https://github.com/OT-T-Labs/Plastma-Batik-Shader-VRC) | AudioLink (`com.llealloo.audiolink`) |
 
