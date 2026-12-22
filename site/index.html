@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OT&amp;T Labs - VPM Repository</title>
+  <script>
+    // Apply the stored theme before first paint to avoid a flash.
+    (function () {
+      const t = localStorage.getItem("ottlabs.theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <style>
+    /* OT&T Labs colours */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* light (base) */
+      --bg: #e8eef8; --surface: #f6f9ff; --well: #ffffff;
+      --border: #c7d3e9; --border-hi: #a6b8d8;
+      --text: #28364f; --text-hi: #0a2a66; --text-muted: #5b6d8c;
+      --accent: #2260c9; --accent-hover: #2f7dff; --accent-active: #194ba3;
+      --accent-ink: #ffffff; --accent-tint: rgba(34,96,201,.08);
+      color-scheme: light;
+
+      --radius: 2px; --transition: .15s ease;
+      --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --disp: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+      --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+      font-family: var(--sans); font-size: 15px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101825; --surface: #151e2f; --well: #0d131f;
+        --border: #28354d; --border-hi: #394a69;
+        --text: #dae2ef; --text-hi: #d8f1ff; --text-muted: #91a0bb;
+        --accent: #4d9eff; --accent-hover: #77b7ff; --accent-active: #2f7dff;
+        --accent-ink: #061738; --accent-tint: rgba(77,158,255,.08);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="light"] {
+      --bg: #e8eef8; --surface: #f6f9ff; --well: #ffffff;
+      --border: #c7d3e9; --border-hi: #a6b8d8;
+      --text: #28364f; --text-hi: #0a2a66; --text-muted: #5b6d8c;
+      --accent: #2260c9; --accent-hover: #2f7dff; --accent-active: #194ba3;
+      --accent-ink: #ffffff; --accent-tint: rgba(34,96,201,.08);
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg: #101825; --surface: #151e2f; --well: #0d131f;
+      --border: #28354d; --border-hi: #394a69;
+      --text: #dae2ef; --text-hi: #d8f1ff; --text-muted: #91a0bb;
+      --accent: #4d9eff; --accent-hover: #77b7ff; --accent-active: #2f7dff;
+      --accent-ink: #061738; --accent-tint: rgba(77,158,255,.08);
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 48px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .head {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .theme-switch button {
+      padding: 4px 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: .76rem;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+    .theme-switch button + button { border-left: 1px solid var(--border); }
+    .theme-switch button:hover { background: var(--accent-tint); color: var(--text); }
+    .theme-switch button.selected { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 44px;
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 46px;
+      height: 46px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--disp);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--disp);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    h1 {
+      font-family: var(--disp);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: var(--text-hi);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    .section-label {
+      font-family: var(--disp);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .vcc-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      text-decoration: none;
+      border-radius: var(--radius);
+      font-family: var(--disp);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: .03em;
+      transition: background var(--transition);
+    }
+
+    .vcc-btn:hover { background: var(--accent-hover); }
+    .vcc-btn:active { background: var(--accent-active); }
+
+    .vcc-btn svg { flex-shrink: 0; }
+
+    .manual-url {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .manual-url code {
+      display: block;
+      margin-top: 6px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+      text-align: left;
+    }
+
+    .packages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .package {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      transition: border-color var(--transition);
+    }
+
+    .package:hover { border-color: var(--border-hi); }
+
+    .package-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-hi);
+    }
+
+    .package-name a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .package-name a:hover { color: var(--accent); }
+
+    .package-version {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 8px;
+      font-weight: 400;
+    }
+
+    .package-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .downloads a {
+      padding: 5px 13px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background var(--transition);
+    }
+    .downloads a:hover { background: var(--accent-tint); }
+    .downloads a + a { border-color: var(--border-hi); color: var(--text); font-weight: 400; }
+    .package-desc a, .subtitle a { color: var(--accent); }
+
+    footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    footer a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+    footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="theme-switch" id="themeSwitch" role="group" aria-label="Theme">
+      <button type="button" data-mode="system">System</button>
+      <button type="button" data-mode="light">Light</button>
+      <button type="button" data-mode="dark">Dark</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">OT</div>
+      <div>
+        <div class="logo-text">VPM Repository</div>
+        <h1>OT&amp;T Labs</h1>
+      </div>
+    </div>
+
+    <p class="subtitle">Unity packages for VRChat worlds and avatars. World Tools also needs the listing of VRC Light Volumes, Batik Plasma that of AudioLink. UdonMQTT is in the <a href="https://eurofurence-vr.github.io/vpm/">Eurofurence VR listing</a>.</p>
+
+    <hr class="divider">
+
+    <div class="section-label">Add to VCC</div>
+    <a class="vcc-btn" id="vcc-add" href="vcc://vpm/addRepo?url=https://ot-t-labs.github.io/vpm/index.json">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Add to VRChat Creator Companion
+    </a>
+    <div class="manual-url">
+      Or add manually in VCC:
+      <code id="manual-url">https://ot-t-labs.github.io/vpm/index.json</code>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-label">Packages</div>
+    <div class="packages" id="packages">
+      <noscript><div class="package-desc">See the repos of <a href="https://github.com/OT-T-Labs">OT&amp;T Labs on GitHub</a>.</div></noscript>
+    </div>
+  </div>
+
+  <footer>
+    <a href="https://github.com/OT-T-Labs">OT&amp;T Labs on GitHub</a>
+    &nbsp;&middot;&nbsp; Maintained by <a href="https://ott-labs.de">OT&amp;T Labs</a>
+  </footer>
+
+  <script>
+    // Theme switcher: "system" clears the override so the OS preference applies.
+    (function () {
+      const KEY = "ottlabs.theme";
+      const btns = document.querySelectorAll("#themeSwitch button");
+      function apply(mode) {
+        if (mode === "light" || mode === "dark") {
+          document.documentElement.dataset.theme = mode;
+        } else {
+          mode = "system";
+          document.documentElement.removeAttribute("data-theme");
+        }
+        btns.forEach(b => b.classList.toggle("selected", b.dataset.mode === mode));
+      }
+      btns.forEach(b => b.addEventListener("click", () => {
+        const mode = b.dataset.mode;
+        if (mode === "system") localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, mode);
+        apply(mode);
+      }));
+      apply(localStorage.getItem(KEY));
+    })();
+  </script>
+
+  <!-- The list comes from the file that build.py writes, so the page always matches the releases. -->
+  <script>
+    (function () {
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const load = name => fetch(name, { cache: 'no-cache' }).then(r => {
+        if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
+        return r.json();
+      });
+      const card = (link, name, version, description, extra) =>
+        '<div class="package">' +
+          '<div class="package-name"><a href="' + esc(link) + '">' + esc(name) +
+            '</a> <span class="package-version">v' + esc(version) + '</span></div>' +
+          '<div class="package-desc">' + esc(description) + '</div>' + (extra || '') +
+        '</div>';
+      const fill = (id, name, render) => {
+        const wrap = document.getElementById(id);
+        load(name).then(data => { wrap.innerHTML = render(data); })
+          .catch(() => { wrap.innerHTML = '<div class="package-desc">The list could not be loaded.</div>'; });
+      };
+
+      fill('packages', 'index.json', data => Object.values(data.packages).map(p => {
+        const m = Object.values(p.versions).pop();   // sorted by version, newest last
+        return card(m.url.split('/releases/')[0], m.displayName || m.name, m.version, m.description);
+      }).join(''));
+    })();
+  </script>
+</body>
+</html>

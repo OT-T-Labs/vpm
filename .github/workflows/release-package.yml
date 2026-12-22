@@ -1,0 +1,101 @@
+# Shared release job of the OT&T Labs package repos: attaches the package ZIP to a GitHub release,
+# where the listing in this repo picks it up. A package repo calls it from .github/workflows/release.yml.
+#
+# A tag push releases that tag. A push to main or a manual run releases the newest version tag,
+# if it has no release yet.
+name: Release package
+
+on:
+  workflow_call:
+    inputs:
+      exclude:
+        description: "Files and folders at the package root to leave out of the ZIP, separated by spaces"
+        type: string
+        default: ""
+      strip-udon-programs:
+        description: "Clear the references to compiled Udon programs in .asset files"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Find the tag to release
+        id: tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)
+          fi
+          if [ -z "$TAG" ]; then
+            echo "No version tag yet."
+          elif gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is released already."
+          else
+            git checkout -q "$TAG"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build ZIP
+        if: steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          EXCLUDE: ${{ inputs.exclude }}
+          STRIP: ${{ inputs.strip-udon-programs }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, zipfile
+
+          tag = os.environ["TAG"]
+          with open("package.json", encoding="utf-8") as f:
+              manifest = json.load(f)
+          if "v" + manifest["version"] != tag:
+              sys.exit(f"package.json version ({manifest['version']}) does not match tag ({tag})")
+
+          name = f"{manifest['name']}-{manifest['version']}.zip"
+          manifest["url"] = f"https://github.com/{os.environ['GH_REPO']}/releases/download/{tag}/{name}"
+          exclude = {".git", ".github", ".forgejo", ".gitignore", name, *os.environ["EXCLUDE"].split()}
+          strip = os.environ["STRIP"] == "true"
+
+          # Unity wraps the line after the guid.
+          program = re.compile(
+              rb"serializedUdonProgramAsset: \{fileID: \d+, guid: [a-f0-9]+,\s*type: \d+\}")
+
+          with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
+              for root, dirs, files in os.walk("."):
+                  dirs.sort()
+                  if root == ".":
+                      dirs[:] = [d for d in dirs if d not in exclude]
+                      files = [f for f in files if f not in exclude]
+                  for file in sorted(files):
+                      path = os.path.relpath(os.path.join(root, file), ".").replace(os.sep, "/")
+                      with open(path, "rb") as f:
+                          data = f.read()
+                      if path == "package.json":
+                          data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
+                      elif strip and path.endswith(".asset"):
+                          data = program.sub(b"serializedUdonProgramAsset: {fileID: 0}", data)
+                      z.writestr(path, data)
+              print(f"{name}: {len(z.namelist())} files")
+          PY
+
+      - name: Create GitHub release
+        if: steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: gh release create "$TAG" ./*.zip --title "$TAG" --verify-tag --generate-notes

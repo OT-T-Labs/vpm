@@ -1,0 +1,49 @@
+# Builds the listing from the GitHub releases of the repos in source.json and publishes it on
+# GitHub Pages. Runs every hour; "Run workflow" publishes a new release right away.
+name: Publish listing
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 build.py
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      # GitHub switches scheduled workflows off after 60 days without a commit; enabling the
+      # workflow again restarts that period.
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/listing.yml/enable"
